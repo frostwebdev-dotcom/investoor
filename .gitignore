@@ -1,0 +1,44 @@
+# Dependencies
+/core/vendor/
+/core/node_modules/
+node_modules/
+
+# Environment & secrets
+/core/.env
+/core/.env.*
+!/core/.env.example
+/core/env.txt
+.env
+.env.*
+auth.json
+
+# Laravel / runtime
+/core/storage/*.key
+/core/storage/logs/*
+!/core/storage/logs/.gitignore
+/core/storage/framework/cache/data/*
+/core/storage/framework/sessions/*
+/core/storage/framework/views/*
+!/core/storage/framework/cache/.gitignore
+!/core/storage/framework/sessions/.gitignore
+!/core/storage/framework/views/.gitignore
+/core/bootstrap/cache/*.php
+!/core/bootstrap/cache/.gitignore
+/core/public/hot
+/core/public/storage
+/core/public/build
+
+# Tests / tooling
+/core/.phpunit.cache
+/core/.phpunit.result.cache
+npm-debug.log
+yarn-error.log
+
+# IDE / OS
+.idea/
+.vscode/
+.fleet/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
