@@ -29,15 +29,14 @@ jobs:
         working-directory: core
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-      # Proof file — after deploy, open deploy-stamp.txt in FileZilla at the site root
       - name: Write deploy stamp
         run: |
           echo "commit=${GITHUB_SHA}" > deploy-stamp.txt
           echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> deploy-stamp.txt
           cat deploy-stamp.txt
 
-      # IONOS SFTP user is already chrooted to /investoor (account Directory = /investoor).
-      # Login home IS the site root — do NOT cd into investoor/ (that creates a nested folder).
+      # IONOS SFTP user Directory=/investoor → login home IS the site root.
+      # Uploaded files must be world-readable (644) or PHP returns HTTP 500.
       - name: Deploy via lftp (SFTP)
         env:
           SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
@@ -51,10 +50,12 @@ jobs:
             set net:timeout 60
             set net:max-retries 3
             set dns:order inet
+            set cmd:fail-exit yes
             open -u ${SFTP_USER},${SFTP_PASS} sftp://${SFTP_HOST}
             lcd .
             pwd
             mirror --reverse --verbose --parallel=3 \
+              --no-perms \
               --exclude-glob .git/** \
               --exclude-glob .github/** \
               --exclude-glob .claude/** \
@@ -69,6 +70,25 @@ jobs:
               --exclude-glob core/storage/framework/views/** \
               ./ .
             put -O . deploy-stamp.txt
+
+            # Make code readable by the web server (fixes HTTP 500 after SFTP upload)
+            chmod 644 index.php
+            chmod 644 .htaccess
+            chmod 644 deploy-stamp.txt
+            chmod 644 core/resources/views/templates/basic/landing/youtube.blade.php
+            chmod 755 core
+            chmod 755 core/storage
+            chmod 755 core/storage/framework
+            chmod 755 core/storage/framework/views
+            chmod 755 core/storage/framework/cache
+            chmod 755 core/storage/framework/sessions
+            chmod 755 core/storage/logs
+            chmod 755 core/bootstrap
+            chmod 755 core/bootstrap/cache
+            chmod 755 assets
+            chmod 755 assets/templates
+            chmod 755 assets/templates/basic
+
             ls -l deploy-stamp.txt
             ls -l core/resources/views/templates/basic/landing/youtube.blade.php
             bye
