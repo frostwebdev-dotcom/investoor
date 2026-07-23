@@ -26,6 +26,8 @@
     $metaTitle = 'Investieren Österreich Festgeld & Sparen | investoor.de';
 } elseif (request()->is('trading') || request()->is('*/trading')) {
     $metaTitle = 'Funded Trading Konto Europa | Trading ohne Eigenkapital & Kapital Konto | investoor.de';
+} elseif (request()->is('youtube')) {
+    $metaTitle = 'İnvestoor auf YouTube | Jetzt kostenlos registrieren | investoor.de';
 }
 @endphp
 
@@ -34,13 +36,14 @@
 <title>{{ $metaTitle ?? gs()->siteName(__($pageTitle)) }}</title>
     <meta name="description" content="{{ @$seoContents->description ?? $seo->description }}">
     <meta name="keywords" content="{{ implode(',', @$seoContents->keywords ?? $seo->keywords) }}">
-    <link type="image/x-icon" href="{{ siteFavicon() }}" rel="shortcut icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ siteFavicon(32) }}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ siteFavicon(512) }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ siteAppleTouchIcon() }}">
     <link rel="canonical" href="{{ url()->current() }}" />
 <meta name="robots" content="index, follow" />
 
 
     {{-- <!-- Apple Stuff --> --}}
-    <link href="{{ siteLogo() }}" rel="apple-touch-icon">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="{{ gs()->siteName($pageTitle) }}">

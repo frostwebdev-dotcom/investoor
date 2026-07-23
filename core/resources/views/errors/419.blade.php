@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ gs()->siteName($pageTitle ?? '419 | Session has expired') }}</title>
-    <link rel="shortcut icon" type="image/png" href="{{ siteFavicon() }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ siteFavicon(32) }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ siteAppleTouchIcon() }}">
     <!-- bootstrap 4  -->
     <link rel="stylesheet" href="{{ asset('assets/global/css/bootstrap.min.css') }}">
     <!-- dashdoard main css -->

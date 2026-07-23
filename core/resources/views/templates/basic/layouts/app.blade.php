@@ -2,7 +2,7 @@
 <html lang="{{ config('app.locale') }}" itemscope itemtype="http://schema.org/WebPage">
 <head>
   
-  <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+  {{-- Favicons are set in partials/seo to avoid conflicting icons --}}
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-1Q8M8QY8YT"></script>

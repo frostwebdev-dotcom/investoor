@@ -34,6 +34,17 @@ class SiteController extends Controller
         return view('Template::home', compact('pageTitle', 'sections', 'seoContents', 'seoImage'));
     }
 
+    public function youtubeLanding()
+    {
+        $reference = @$_GET['reference'];
+        if ($reference) {
+            session()->put('reference', $reference);
+        }
+
+        $pageTitle = 'Ihr Weg zu İnvestoor';
+        return view('Template::landing.youtube', compact('pageTitle'));
+    }
+
     public function pages($slug)
     {
         $page        = Page::where('tempname', activeTemplate())->where('slug', $slug)->firstOrFail();

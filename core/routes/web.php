@@ -23,6 +23,9 @@ Route::get('/clear', function () {
 // Redirect to new route permanently
 Route::get('/network-marketing', fn() => redirect('/policy/partner', 301));
 
+// YouTube ad campaign landing page
+Route::get('/youtube', [SiteController::class, 'youtubeLanding'])->name('youtube.landing');
+
 // Cron job route
 Route::get('cron', [CronController::class, 'cron'])->name('cron');
 

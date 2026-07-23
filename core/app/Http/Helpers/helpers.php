@@ -74,13 +74,31 @@ function siteLogo($type = null)
     return asset('assets/images/default.png');
 }
 
-function siteFavicon()
+function siteFavicon($size = null)
 {
-    $path = getFilePath('logoIcon') . '/favicon.png';
-    if (file_exists($path)) {
-        return asset($path) . '?v=' . @filemtime($path);
+    $base = getFilePath('logoIcon');
+    $preferred = match ((int) $size) {
+        32 => $base . '/favicon-32.png',
+        180 => $base . '/favicon-180.png',
+        512 => $base . '/favicon-512.png',
+        default => $base . '/favicon.png',
+    };
+    $fallbacks = array_unique([$preferred, $base . '/favicon.png']);
+    $root = dirname(base_path()) . DIRECTORY_SEPARATOR;
+
+    foreach ($fallbacks as $path) {
+        $absolute = $root . str_replace('/', DIRECTORY_SEPARATOR, $path);
+        if (file_exists($path) || file_exists($absolute)) {
+            $mtime = @filemtime(file_exists($path) ? $path : $absolute);
+            return asset($path) . '?v=' . $mtime;
+        }
     }
     return asset('assets/images/default.png');
+}
+
+function siteAppleTouchIcon()
+{
+    return siteFavicon(180);
 }
 
 function loadReCaptcha()
