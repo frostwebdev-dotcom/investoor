@@ -89,7 +89,9 @@ jobs:
             chmod 755 assets/templates
             chmod 755 assets/templates/basic
 
-            ls -l deploy-stamp.txt
-            ls -l core/resources/views/templates/basic/landing/youtube.blade.php
+            # Use cls (not ls): many SFTP servers reject ls on a file path
+            # (OPENDIR), which fails the job even when the upload succeeded.
+            cls -l deploy-stamp.txt
+            cls -l core/resources/views/templates/basic/landing/youtube.blade.php
             bye
           "
