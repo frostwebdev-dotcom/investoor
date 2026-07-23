@@ -29,15 +29,15 @@ jobs:
         working-directory: core
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-      # Visible proof file — after deploy, FileZilla /investoor/deploy-stamp.txt must match this SHA
+      # Proof file — after deploy, open deploy-stamp.txt in FileZilla at the site root
       - name: Write deploy stamp
         run: |
           echo "commit=${GITHUB_SHA}" > deploy-stamp.txt
           echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> deploy-stamp.txt
           cat deploy-stamp.txt
 
-      # IONOS SFTP is chrooted: FileZilla "/investoor" == relative "investoor/" from login home.
-      # Absolute "/investoor/" often writes somewhere else while the job still exits 0.
+      # IONOS SFTP user is already chrooted to /investoor (account Directory = /investoor).
+      # Login home IS the site root — do NOT cd into investoor/ (that creates a nested folder).
       - name: Deploy via lftp (SFTP)
         env:
           SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
@@ -53,8 +53,6 @@ jobs:
             set dns:order inet
             open -u ${SFTP_USER},${SFTP_PASS} sftp://${SFTP_HOST}
             lcd .
-            mkdir -p investoor
-            cd investoor
             pwd
             mirror --reverse --verbose --parallel=3 \
               --exclude-glob .git/** \
