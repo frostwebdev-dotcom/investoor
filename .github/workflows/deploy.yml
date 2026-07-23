@@ -29,35 +29,49 @@ jobs:
         working-directory: core
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-      # Upload into FileZilla path: /investoor
-      - name: Deploy via SFTP
-        uses: Dylan700/sftp-upload-action@v1.2.3
-        with:
-          server: ${{ secrets.IONOS_SFTP_HOST }}
-          username: ${{ secrets.IONOS_SFTP_USERNAME }}
-          password: ${{ secrets.IONOS_SFTP_PASSWORD }}
-          port: 22
-          uploads: |
-            ./ => /investoor/
-          ignore: |
-            .git
-            .git/**
-            .github
-            .github/**
-            node_modules
-            **/node_modules/**
-            core/.env
-            core/.env.*
-            core/storage/logs/**
-            core/storage/framework/cache/data/**
-            core/storage/framework/sessions/**
-            core/storage/framework/views/**
-            core/bootstrap/cache/*.php
-            .DS_Store
-            **/Thumbs.db
-            .claude
-            .claude/**
-            Files
-            Files/**
-            install
-            install/**
+      # Visible proof file — after deploy, FileZilla /investoor/deploy-stamp.txt must match this SHA
+      - name: Write deploy stamp
+        run: |
+          echo "commit=${GITHUB_SHA}" > deploy-stamp.txt
+          echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> deploy-stamp.txt
+          cat deploy-stamp.txt
+
+      # IONOS SFTP is chrooted: FileZilla "/investoor" == relative "investoor/" from login home.
+      # Absolute "/investoor/" often writes somewhere else while the job still exits 0.
+      - name: Deploy via lftp (SFTP)
+        env:
+          SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          SFTP_USER: ${{ secrets.IONOS_SFTP_USERNAME }}
+          SFTP_PASS: ${{ secrets.IONOS_SFTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          lftp -c "
+            set sftp:auto-confirm yes
+            set net:timeout 60
+            set net:max-retries 3
+            set dns:order inet
+            open -u ${SFTP_USER},${SFTP_PASS} sftp://${SFTP_HOST}
+            lcd .
+            mkdir -p investoor
+            cd investoor
+            pwd
+            mirror --reverse --verbose --parallel=3 \
+              --exclude-glob .git/** \
+              --exclude-glob .github/** \
+              --exclude-glob .claude/** \
+              --exclude-glob node_modules/** \
+              --exclude-glob Files/** \
+              --exclude-glob install/** \
+              --exclude-glob core/.env \
+              --exclude-glob core/.env.* \
+              --exclude-glob core/storage/logs/** \
+              --exclude-glob core/storage/framework/cache/data/** \
+              --exclude-glob core/storage/framework/sessions/** \
+              --exclude-glob core/storage/framework/views/** \
+              ./ .
+            put -O . deploy-stamp.txt
+            ls -l deploy-stamp.txt
+            ls -l core/resources/views/templates/basic/landing/youtube.blade.php
+            bye
+          "
