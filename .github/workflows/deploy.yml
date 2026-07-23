@@ -29,29 +29,35 @@ jobs:
         working-directory: core
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-      # Live site folder in FileZilla: /investoor
+      # Upload into FileZilla path: /investoor
       - name: Deploy via SFTP
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
+        uses: Dylan700/sftp-upload-action@v1.2.3
         with:
-          username: ${{ secrets.IONOS_SFTP_USERNAME }}
           server: ${{ secrets.IONOS_SFTP_HOST }}
-          port: 22
-          local_path: ./*
-          remote_path: /investoor/
+          username: ${{ secrets.IONOS_SFTP_USERNAME }}
           password: ${{ secrets.IONOS_SFTP_PASSWORD }}
-          sftp_only: true
-          sftpArgs: "-o StrictHostKeyChecking=no"
-          delete_remote_files: false
-          rsyncArgs: >-
-            --exclude=.git
-            --exclude=.github
-            --exclude=.claude
-            --exclude=node_modules
-            --exclude=Files
-            --exclude=install
-            --exclude=core/.env
-            --exclude=core/.env.*
-            --exclude=core/storage/logs
-            --exclude=core/storage/framework/cache/data
-            --exclude=core/storage/framework/sessions
-            --exclude=core/storage/framework/views
+          port: 22
+          uploads: |
+            ./ => /investoor/
+          ignore: |
+            .git
+            .git/**
+            .github
+            .github/**
+            node_modules
+            **/node_modules/**
+            core/.env
+            core/.env.*
+            core/storage/logs/**
+            core/storage/framework/cache/data/**
+            core/storage/framework/sessions/**
+            core/storage/framework/views/**
+            core/bootstrap/cache/*.php
+            .DS_Store
+            **/Thumbs.db
+            .claude
+            .claude/**
+            Files
+            Files/**
+            install
+            install/**
