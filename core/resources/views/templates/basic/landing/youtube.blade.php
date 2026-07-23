@@ -506,6 +506,7 @@
             text-decoration: none;
             transition: transform .2s ease, box-shadow .2s ease;
             box-shadow: 0 10px 26px rgba(0, 0, 0, .18);
+            margin-bottom: 28px;
         }
 
         .yt-btn-white:hover {
@@ -513,8 +514,8 @@
             color: var(--yt-pink);
         }
 
-        .yt-disclaimer {
-            margin: 30px auto 0;
+        .yt-final-cta .yt-disclaimer {
+            margin: 0 auto;
             max-width: 640px;
             font-size: 12px;
             line-height: 1.6;
