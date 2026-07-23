@@ -1,0 +1,61 @@
+name: Deploy to IONOS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ionos
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, xml, curl, zip, gd, bcmath, tokenizer
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: core
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Deploy via SFTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.IONOS_SFTP_HOST }}
+          username: ${{ secrets.IONOS_SFTP_USERNAME }}
+          password: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          protocol: sftp
+          port: 22
+          local-dir: ./
+          # Change this if your SFTP user does not land in the site root
+          # e.g. / or /htdocs/ — check IONOS → SFTP & SSH
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            core/.env
+            core/.env.*
+            !core/.env.example
+            core/storage/logs/**
+            core/storage/framework/cache/data/**
+            core/storage/framework/sessions/**
+            core/storage/framework/views/**
+            core/bootstrap/cache/*.php
+            **/.DS_Store
+            **/Thumbs.db
+            .claude/**
+            Files/**
+            install/**
