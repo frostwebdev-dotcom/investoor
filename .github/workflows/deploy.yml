@@ -29,33 +29,36 @@ jobs:
         working-directory: core
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
+      # SamKirkland/FTP-Deploy-Action only supports ftp/ftps — IONOS needs real SFTP
       - name: Deploy via SFTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: Dylan700/sftp-upload-action@v1.2.3
         with:
           server: ${{ secrets.IONOS_SFTP_HOST }}
           username: ${{ secrets.IONOS_SFTP_USERNAME }}
           password: ${{ secrets.IONOS_SFTP_PASSWORD }}
-          protocol: sftp
           port: 22
-          local-dir: ./
-          # Change this if your SFTP user does not land in the site root
-          # e.g. / or /htdocs/ — check IONOS → SFTP & SSH
-          server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
+          # Change remote path if your SFTP home is not the site root
+          uploads: |
+            ./ => ./
+          ignore: |
+            .git
+            .git/**
+            .github
+            .github/**
+            node_modules
             **/node_modules/**
             core/.env
             core/.env.*
-            !core/.env.example
             core/storage/logs/**
             core/storage/framework/cache/data/**
             core/storage/framework/sessions/**
             core/storage/framework/views/**
             core/bootstrap/cache/*.php
-            **/.DS_Store
+            .DS_Store
             **/Thumbs.db
+            .claude
             .claude/**
+            Files
             Files/**
+            install
             install/**
