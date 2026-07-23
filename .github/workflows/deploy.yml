@@ -1,7 +1,9 @@
 name: Deploy to IONOS
 
-# Auto-deploy disabled. Re-enable the push trigger when ready.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
